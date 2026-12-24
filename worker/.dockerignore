@@ -1,0 +1,8 @@
+.venv
+.ruff_cache
+.pytest_cache
+**/__pycache__
+tests
+app/spike.py
+app/spike_report.py
+app/spike_compare.py

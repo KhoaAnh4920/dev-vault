@@ -1,0 +1,50 @@
+name: devvault
+
+services:
+  worker:
+    build: ./worker
+    image: devvault-worker:0.3.2
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - devvault-data:/data
+    networks:
+      - devvault
+    mem_limit: 512m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  web:
+    build:
+      context: ./web
+      args:
+        WORKER_URL: http://worker:8000
+    image: devvault-web:0.3.2
+    environment:
+      WORKER_URL: http://worker:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - devvault
+    mem_limit: 256m
+    restart: unless-stopped
+    depends_on:
+      worker:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  devvault-data:
+
+networks:
+  devvault:

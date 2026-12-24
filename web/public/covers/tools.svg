@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="ĐỒ CHƠI DEV">
+<rect width="1200" height="675" fill="#5B3DF5"/>
+<circle cx="1140" cy="-40" r="200" fill="#DDD6FE"/>
+<circle cx="1140" cy="-40" r="140" fill="#5B3DF5"/>
+<text x="72" y="560" font-family="Be Vietnam Pro, system-ui, sans-serif" font-size="88" font-weight="800" fill="#FFFFFF">ĐỒ CHƠI DEV</text>
+<rect x="72" y="600" width="72" height="8" fill="#DDD6FE"/>
+</svg>

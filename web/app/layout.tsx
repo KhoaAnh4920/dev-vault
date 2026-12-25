@@ -44,6 +44,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="vi" className={`${beVietnam.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <body>
+        <div className="status-bar-fill" aria-hidden="true" />
         <ThemeProvider>
           <SessionProvider authenticated={session?.authenticated ?? false}>
             <div className="app-shell">

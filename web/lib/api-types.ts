@@ -90,6 +90,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/vault/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Vault Note */
+        post: operations["post_vault_note_api_vault_notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/vault/{entry_id}": {
         parameters: {
             query?: never;
@@ -244,6 +261,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Chat */
+        post: operations["post_chat_api_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -294,6 +328,38 @@ export interface components {
             saved: boolean;
             /** Vault Id */
             vault_id?: number | null;
+            /**
+             * Has Note
+             * @default false
+             */
+            has_note: boolean;
+        };
+        /** ChatIn */
+        ChatIn: {
+            /** Threadid */
+            threadId: string;
+            /** Runid */
+            runId: string;
+            /** Messages */
+            messages: components["schemas"]["ChatMessage"][];
+            forwardedProps?: components["schemas"]["ForwardedProps"];
+        };
+        /** ChatMessage */
+        ChatMessage: {
+            /** Role */
+            role: string;
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+        };
+        /** CitedRef */
+        CitedRef: {
+            /** Itemid */
+            itemId: number;
+            /** Title */
+            title: string;
         };
         /** Edition */
         Edition: {
@@ -326,6 +392,13 @@ export interface components {
             vote: ("like" | "skip") | null;
             /** Reason */
             reason?: ("pr_ad" | "off_topic" | "already_known" | "too_thin") | null;
+        };
+        /** ForwardedProps */
+        ForwardedProps: {
+            /** Itemid */
+            itemId?: number | null;
+            /** Cited */
+            cited?: components["schemas"]["CitedRef"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -386,6 +459,11 @@ export interface components {
             saved: boolean;
             /** Vault Id */
             vault_id?: number | null;
+            /**
+             * Has Note
+             * @default false
+             */
+            has_note: boolean;
             /** Url */
             url: string;
             /** Original Title */
@@ -396,6 +474,11 @@ export interface components {
             bullets: string[];
             /** Why It Matters */
             why_it_matters: string;
+            /**
+             * Vault Note
+             * @default
+             */
+            vault_note: string;
         };
         /** ItemsPage */
         ItemsPage: {
@@ -493,11 +576,17 @@ export interface components {
         VaultIn: {
             /** Item Id */
             item_id: number;
-            /**
-             * Note
-             * @default
-             */
-            note: string;
+            /** Note */
+            note?: string | null;
+        };
+        /** VaultNoteIn */
+        VaultNoteIn: {
+            /** Item Id */
+            item_id: number;
+            /** Heading */
+            heading: string;
+            /** Text */
+            text: string;
         };
         /** VaultPage */
         VaultPage: {
@@ -708,6 +797,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["VaultIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VaultEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_vault_note_api_vault_notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VaultNoteIn"];
             };
         };
         responses: {
@@ -972,6 +1094,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    post_chat_api_chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api.auth_routes import router as auth_router
 from app.api.guard import install_guard
 from app.api.routes import router
+from app.chat.routes import router as chat_router
 from app.config import get_settings
 from app.db.connect import connect
 from app.db.migrate import migrate
@@ -48,4 +49,5 @@ app = FastAPI(title="Dev Vault API", version="1.0.0", lifespan=lifespan)
 install_guard(app)
 app.include_router(router)
 app.include_router(auth_router)
+app.include_router(chat_router)
 app.mount("/media", StaticFiles(directory=get_settings().media_dir), name="media")

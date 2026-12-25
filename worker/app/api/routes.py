@@ -1,6 +1,8 @@
 import logging
 import threading
+from datetime import datetime
 from typing import Annotated
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 
@@ -18,6 +20,7 @@ from app.api.schemas import (
     TriggerOut,
     VaultEntry,
     VaultIn,
+    VaultNoteIn,
     VaultPage,
 )
 from app.config import get_settings
@@ -108,12 +111,27 @@ def get_vault(connection: Db, q: str = "", tag: str = "", cursor: int | None = N
     return VaultPage(entries=entries, next_cursor=next_cursor, tags=vault_repo.all_tags(connection))
 
 
-@router.post("/vault", status_code=status.HTTP_201_CREATED)
-def post_vault(connection: Db, body: VaultIn) -> VaultEntry:
-    entry_id = vault_repo.save_item(connection, require_item(connection, body.item_id), body.note.strip())
+def saved_entry(connection: Db, entry_id: int) -> VaultEntry:
     entry = vault_repo.get_entry(connection, entry_id)
     assert entry
     return to_vault_entry(entry)
+
+
+def note_block(heading: str, text: str, moment: datetime) -> str:
+    return f"Hỏi AI · {moment:%d/%m/%Y %H:%M} · {heading}\n\n{text}"
+
+
+@router.post("/vault", status_code=status.HTTP_201_CREATED)
+def post_vault(connection: Db, body: VaultIn) -> VaultEntry:
+    entry_id = vault_repo.save_item(connection, require_item(connection, body.item_id), body.note)
+    return saved_entry(connection, entry_id)
+
+
+@router.post("/vault/notes", status_code=status.HTTP_201_CREATED)
+def post_vault_note(connection: Db, body: VaultNoteIn) -> VaultEntry:
+    item = require_item(connection, body.item_id)
+    block = note_block(body.heading.strip(), body.text.strip(), datetime.now(ZoneInfo(get_settings().timezone)))
+    return saved_entry(connection, vault_repo.append_note(connection, item, body.text.strip(), block))
 
 
 @router.delete("/vault/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)

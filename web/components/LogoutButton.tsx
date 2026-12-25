@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { clearChat } from "@/lib/chat/store";
 
 type LogoutProps = { label: string; action: () => Promise<void> };
 
@@ -9,6 +10,7 @@ export function LogoutButton({ label, action }: LogoutProps) {
   const submit = async () => {
     try {
       await action();
+      clearChat();
       window.location.assign("/");
     } catch {
       setFailed(true);

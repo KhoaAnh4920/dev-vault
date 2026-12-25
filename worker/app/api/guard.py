@@ -45,7 +45,7 @@ async def guard(request: Request, call_next: Callable[[Request], Awaitable[Respo
     request.state.session = session
     response = await call_next(request)
     if not path.startswith("/media/covers/"):
-        response.headers["Cache-Control"] = "private, no-store"
+        response.headers.setdefault("Cache-Control", "private, no-store")
     return response
 
 

@@ -11,6 +11,7 @@ from app.api.auth_routes import router as auth_router
 from app.api.client_ip import client_address, client_key
 from app.api.guard import SESSION_COOKIE, install_guard
 from app.api.routes import router
+from app.chat.routes import router as chat_router
 from app.repo import auth_repo
 from app.services import passwords
 from app.services.login_limiter import MAX_FAILURES_GLOBAL, WINDOW_SECONDS, LoginLimiter, login_limiter
@@ -18,11 +19,13 @@ from tests.test_api import seed_edition
 
 USERNAME = "reader"
 PASSWORD = "a-long-test-password"
-PERSONAL = {"vote", "vote_reason", "saved", "vault_id"}
+PERSONAL = {"vote", "vote_reason", "saved", "vault_id", "has_note", "vault_note"}
 PRIVATE_CALLS = [
     ("GET", "/api/vault"),
     ("POST", "/api/vault"),
+    ("POST", "/api/vault/notes"),
     ("DELETE", "/api/vault/1"),
+    ("POST", "/api/chat"),
     ("GET", "/api/settings/taste"),
     ("PUT", "/api/settings/taste"),
     ("POST", "/api/items/1/feedback"),
@@ -48,6 +51,7 @@ def guest(db, settings, monkeypatch) -> TestClient:
     install_guard(app)
     app.include_router(router)
     app.include_router(auth_router)
+    app.include_router(chat_router)
     app.mount("/media", StaticFiles(directory=settings.media_dir))
     return TestClient(app, base_url="https://testserver", client=("172.18.0.3", 50000))
 

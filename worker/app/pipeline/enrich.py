@@ -64,7 +64,7 @@ def primary_text(item: RawItem, limit: int) -> tuple[str, str]:
 
 
 def enrich(item: RawItem, settings: Settings) -> Enriched:
-    text, method = primary_text(item, settings.fulltext_limit)
+    text, method = primary_text(item, settings.content_limit)
     hn_id = item.meta.get("hn_id")
     comments = fetch_comments(hn_id, settings.comments_limit, settings.comment_chars) if hn_id else []
-    return Enriched(text=text[: settings.fulltext_limit], method=method, comments=comments)
+    return Enriched(text=text[: settings.content_limit], method=method, comments=comments)

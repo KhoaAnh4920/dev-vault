@@ -44,7 +44,7 @@ def summarize_one(llm: JsonLlm, system: str, scored: ScoredItem, settings: Setti
         "comments": enriched.comments,
     }
     try:
-        user = summary_input(scored.item, enriched.text, enriched.comments)
+        user = summary_input(scored.item, enriched.text[: settings.fulltext_limit], enriched.comments)
         return SummarizedItem(**base, summary=llm.complete(system, user, Summary, temperature=0.6))
     except LlmOutputError as exc:
         return SummarizedItem(**base, error=f"deepseek_json: {exc}"[:300])

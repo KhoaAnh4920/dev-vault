@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { forgetSavedNotes } from "@/lib/chat/store";
 import { removeFromVault, searchVault } from "@/lib/client-api";
+import { rememberOwnerState } from "@/lib/client-cache";
 import type { VaultEntry } from "@/lib/types";
 
 const DEBOUNCE_MS = 250;
@@ -31,9 +33,12 @@ export function useVaultSearch() {
     return () => clearTimeout(timer);
   }, [load]);
 
-  const remove = async (entryId: number) => {
-    await removeFromVault(entryId);
-    setEntries((current) => current.filter((entry) => entry.id !== entryId));
+  const remove = async (removed: VaultEntry) => {
+    await removeFromVault(removed.id);
+    setEntries((current) => current.filter((entry) => entry.id !== removed.id));
+    if (removed.item_id === null) return;
+    rememberOwnerState(removed.item_id, { vault_id: null, has_note: false });
+    forgetSavedNotes(removed.item_id);
   };
 
   const loadMore = () => void load(cursor, true);

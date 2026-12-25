@@ -6,7 +6,7 @@ import { Bookmark, ThumbDown, ThumbUp } from "./Icons";
 import { useAuthenticated } from "./SessionProvider";
 import { useItemActions } from "./useItemActions";
 
-type Props = { card: Pick<Card, "id" | "vote" | "vote_reason" | "vault_id">; label?: string };
+type Props = { card: Pick<Card, "id" | "vote" | "vote_reason" | "vault_id" | "has_note">; label?: string };
 
 export function ActionBar(props: Props) {
   if (useAuthenticated()) return <OwnerActions {...props} />;

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { dateLine } from "@/lib/format";
 import type { Weather } from "@/lib/types";
 import { AccountMenu } from "./AccountMenu";
+import { AskButton } from "./chat/AskButton";
 import { BrandMark, Cloud, Moon, Rain, Sun } from "./Icons";
 import { LoginLink } from "./LoginLink";
 import { MastheadSearch } from "./MastheadSearch";
@@ -46,6 +47,7 @@ export function Masthead({ weather }: { weather: Weather | null }) {
           <NavLinks />
           <div className="tools">
             <MastheadSearch />
+            <AskButton variant="masthead" />
             <ThemeToggle />
             <LoginLink />
             <AccountMenu />

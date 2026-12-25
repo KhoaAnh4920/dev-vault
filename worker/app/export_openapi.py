@@ -6,12 +6,14 @@ from fastapi import FastAPI
 
 from app.api.auth_routes import router as auth_router
 from app.api.routes import router
+from app.chat.routes import router as chat_router
 
 
 def openapi_document() -> dict:
     app = FastAPI(title="Dev Vault API", version="1.0.0")
     app.include_router(router)
     app.include_router(auth_router)
+    app.include_router(chat_router)
     return app.openapi()
 
 

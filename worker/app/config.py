@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     score_thinking: Thinking = "enabled"
     summarize_model: str = "deepseek-flash"
     summarize_thinking: Thinking = "enabled"
+    chat_model: str = "deepseek-flash"
+    chat_thinking: Thinking = "disabled"
     model_prices_per_m: dict[str, tuple[float, float, float]] = {
         "deepseek-flash": (0.30, 0.03, 1.20),
         "deepseek-chat": (0.30, 0.03, 1.20),
@@ -33,6 +35,7 @@ class Settings(BaseSettings):
     score_batch_size: int = 20
     summarize_concurrency: int = 4
     fulltext_limit: int = 6000
+    content_limit: int = 20000
     comments_limit: int = 8
     comment_chars: int = 700
 

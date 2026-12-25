@@ -17,6 +17,7 @@ def personal_fields(row: dict[str, Any]) -> dict[str, Any]:
         "vote_reason": row.get("vote_reason"),
         "saved": row.get("vault_id") is not None,
         "vault_id": row.get("vault_id"),
+        "has_note": bool(row.get("vault_note")),
     }
 
 
@@ -52,6 +53,7 @@ def to_detail(row: dict[str, Any], personal: bool) -> ItemDetail:
         discussion_url=row.get("discussion_url") or "",
         bullets=decoded["bullets"],
         why_it_matters=row.get("why_it_matters") or "",
+        **({"vault_note": row.get("vault_note") or ""} if personal else {}),
     )
 
 

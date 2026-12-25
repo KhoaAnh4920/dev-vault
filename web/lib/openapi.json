@@ -354,6 +354,44 @@
         }
       }
     },
+    "/api/vault/notes": {
+      "post": {
+        "summary": "Post Vault Note",
+        "operationId": "post_vault_note_api_vault_notes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultNoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/vault/{entry_id}": {
       "delete": {
         "summary": "Delete Vault",
@@ -591,6 +629,37 @@
           }
         }
       }
+    },
+    "/api/chat": {
+      "post": {
+        "summary": "Post Chat",
+        "operationId": "post_chat_api_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -729,6 +798,11 @@
               }
             ],
             "title": "Vault Id"
+          },
+          "has_note": {
+            "type": "boolean",
+            "title": "Has Note",
+            "default": false
           }
         },
         "type": "object",
@@ -747,6 +821,80 @@
           "tags"
         ],
         "title": "Card"
+      },
+      "ChatIn": {
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Threadid"
+          },
+          "runId": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Runid"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMessage"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Messages"
+          },
+          "forwardedProps": {
+            "$ref": "#/components/schemas/ForwardedProps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "threadId",
+          "runId",
+          "messages"
+        ],
+        "title": "ChatIn"
+      },
+      "ChatMessage": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 60000,
+            "title": "Content",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "title": "ChatMessage"
+      },
+      "CitedRef": {
+        "properties": {
+          "itemId": {
+            "type": "integer",
+            "title": "Itemid"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "itemId",
+          "title"
+        ],
+        "title": "CitedRef"
       },
       "Edition": {
         "properties": {
@@ -866,6 +1014,31 @@
           "vote"
         ],
         "title": "FeedbackIn"
+      },
+      "ForwardedProps": {
+        "properties": {
+          "itemId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itemid"
+          },
+          "cited": {
+            "items": {
+              "$ref": "#/components/schemas/CitedRef"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Cited"
+          }
+        },
+        "type": "object",
+        "title": "ForwardedProps"
       },
       "HTTPValidationError": {
         "properties": {
@@ -1029,6 +1202,11 @@
             ],
             "title": "Vault Id"
           },
+          "has_note": {
+            "type": "boolean",
+            "title": "Has Note",
+            "default": false
+          },
           "url": {
             "type": "string",
             "title": "Url"
@@ -1051,6 +1229,11 @@
           "why_it_matters": {
             "type": "string",
             "title": "Why It Matters"
+          },
+          "vault_note": {
+            "type": "string",
+            "title": "Vault Note",
+            "default": ""
           }
         },
         "type": "object",
@@ -1349,10 +1532,16 @@
             "title": "Item Id"
           },
           "note": {
-            "type": "string",
-            "maxLength": 2000,
-            "title": "Note",
-            "default": ""
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
           }
         },
         "type": "object",
@@ -1360,6 +1549,33 @@
           "item_id"
         ],
         "title": "VaultIn"
+      },
+      "VaultNoteIn": {
+        "properties": {
+          "item_id": {
+            "type": "integer",
+            "title": "Item Id"
+          },
+          "heading": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Heading"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "heading",
+          "text"
+        ],
+        "title": "VaultNoteIn"
       },
       "VaultPage": {
         "properties": {

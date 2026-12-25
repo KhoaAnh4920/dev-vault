@@ -76,3 +76,62 @@ export const User = ({ size = 18 }: IconProps) => (
     <path d="M4 21a8 8 0 0 1 16 0" />
   </svg>
 );
+
+export const Chat = ({ size = 16 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M20 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h3v4l5-4h8a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z" />
+    <path d="M8 9h8M8 12.5h5" />
+  </svg>
+);
+
+export const Close = ({ size = 16 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </svg>
+);
+
+export const Compose = ({ size = 16 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M12 20h8M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4z" />
+  </svg>
+);
+
+export const Copy = ({ size = 16 }: IconProps) => (
+  <svg {...base(size)}>
+    <rect x="9" y="9" width="11" height="11" rx="2" />
+    <path d="M5 15H4V4h11v1" />
+  </svg>
+);
+
+export const Check = ({ size = 16 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M20 6 9 17l-5-5" />
+  </svg>
+);
+
+export const ArrowUp = ({ size = 16 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </svg>
+);
+
+export const Newspaper = ({ size = 16 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" />
+  </svg>
+);
+
+export const Archive = ({ size = 16 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M3 7h18v4H3zM5 11v8h14v-8M10 15h4" />
+  </svg>
+);
+
+export const Sliders = ({ size = 16 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" />
+    <circle cx="16" cy="6" r="2" />
+    <circle cx="10" cy="12" r="2" />
+    <circle cx="18" cy="18" r="2" />
+  </svg>
+);

@@ -147,7 +147,8 @@ def set_cover(connection: sqlite3.Connection, item_id: int, cover_file: str | No
 
 CARD_SELECT = (
     "SELECT i.*, r.slot AS slot, r.edition_date AS edition_date, f.vote AS vote, f.reason AS vote_reason, "
-    "v.id AS vault_id FROM items i JOIN runs r ON r.id = i.run_id "
+    "v.id AS vault_id, v.note AS vault_note, v.created_at AS vault_created_at "
+    "FROM items i JOIN runs r ON r.id = i.run_id "
     "LEFT JOIN feedback f ON f.item_id = i.id LEFT JOIN vault_entries v ON v.item_id = i.id "
 )
 

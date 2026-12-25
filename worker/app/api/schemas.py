@@ -27,6 +27,7 @@ class Card(BaseModel):
     vote_reason: FeedbackReason | None = None
     saved: bool = False
     vault_id: int | None = None
+    has_note: bool = False
 
 
 class ItemDetail(Card):
@@ -35,6 +36,7 @@ class ItemDetail(Card):
     discussion_url: str
     bullets: list[str]
     why_it_matters: str
+    vault_note: str = ""
 
 
 class Edition(BaseModel):
@@ -63,7 +65,13 @@ class FeedbackIn(BaseModel):
 
 class VaultIn(BaseModel):
     item_id: int
-    note: str = Field(default="", max_length=2000)
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class VaultNoteIn(BaseModel):
+    item_id: int
+    heading: str = Field(min_length=1, max_length=200)
+    text: str = Field(min_length=1, max_length=20000)
 
 
 class VaultEntry(BaseModel):

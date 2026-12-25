@@ -117,7 +117,7 @@ def test_guest_items_omit_personal_fields(guest, db):  # noqa: F811
 
 def test_owner_items_include_personal_fields(client, db):  # noqa: F811
     publish(db, "2026-12-20", "evening", ["release"])
-    assert client.get("/api/items").json()["items"][0].keys() >= PERSONAL
+    assert client.get("/api/items").json()["items"][0].keys() >= PERSONAL - {"vault_note"}
 
 
 def test_api_pages_through_cursor(client, db):  # noqa: F811

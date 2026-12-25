@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ActionBar } from "@/components/ActionBar";
+import { ArticleDock } from "@/components/chat/ArticleDock";
+import { RichText } from "@/components/chat/RichText";
 import { CoverImage } from "@/components/CoverImage";
 import { InlineText } from "@/components/InlineText";
 import { StoryCard, TopicBadge } from "@/components/Stories";
@@ -57,7 +58,13 @@ export default async function ItemPage({ params }: Props) {
           <InlineText text={item.hook} />
         </p>
         <ArticleBody item={item} />
-        <ActionBar card={item} />
+        {item.vault_note ? (
+          <section className="article-note">
+            <h2>Ghi chú</h2>
+            <RichText text={item.vault_note} />
+          </section>
+        ) : null}
+        <ArticleDock item={item} />
         <Links item={item} />
       </article>
       <RelatedNews item={item} />

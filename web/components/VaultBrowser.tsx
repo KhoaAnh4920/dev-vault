@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { timeAgo } from "@/lib/format";
 import type { VaultEntry } from "@/lib/types";
+import { confirmNoteLoss, notePreview } from "@/lib/vault-note";
 import { CoverImage } from "./CoverImage";
 import { InlineText } from "./InlineText";
 import { useVaultSearch } from "./useVaultSearch";
@@ -48,7 +49,7 @@ function TagFilter({ tags, active, onPick }: { tags: string[]; active: string; o
   );
 }
 
-type ListProps = { entries: VaultEntry[]; status: string; filtered: boolean; onRemove: (id: number) => Promise<void> };
+type ListProps = { entries: VaultEntry[]; status: string; filtered: boolean; onRemove: (entry: VaultEntry) => Promise<void> };
 
 function VaultList({ entries, status, filtered, onRemove }: ListProps) {
   if (status === "error") return <p className="empty">Không tải được Kho. Thử lại sau.</p>;
@@ -64,7 +65,10 @@ function VaultList({ entries, status, filtered, onRemove }: ListProps) {
   );
 }
 
-function VaultRow({ entry, onRemove }: { entry: VaultEntry; onRemove: (id: number) => Promise<void> }) {
+function VaultRow({ entry, onRemove }: { entry: VaultEntry; onRemove: (entry: VaultEntry) => Promise<void> }) {
+  const remove = () => {
+    if (!entry.note || confirmNoteLoss()) void onRemove(entry);
+  };
   const href = entry.item_id ? `/items/${entry.item_id}` : entry.url;
   return (
     <article className="vault-entry">
@@ -78,12 +82,16 @@ function VaultRow({ entry, onRemove }: { entry: VaultEntry; onRemove: (id: numbe
         <p className="story-hook">
           <InlineText text={entry.hook} />
         </p>
-        {entry.note ? <span className="note">{entry.note}</span> : null}
+        {entry.note ? (
+          <div className="note">
+            <span>{notePreview(entry.note)}</span>
+          </div>
+        ) : null}
         <div className="row meta">
           <span style={{ flex: 1 }}>
             {entry.source} · lưu {timeAgo(entry.created_at)}
           </span>
-          <button type="button" className="reason" onClick={() => void onRemove(entry.id)}>
+          <button type="button" className="reason" onClick={remove}>
             Bỏ khỏi Kho
           </button>
         </div>

@@ -41,6 +41,12 @@ export const sendFeedback = (itemId: number, vote: Vote | null, reason: Feedback
 export const saveToVault = (itemId: number) =>
   request<VaultEntry>("/api/vault", { method: "POST", body: JSON.stringify({ item_id: itemId }) });
 
+export const addVaultNote = (itemId: number, question: string, text: string) =>
+  request<VaultEntry>("/api/vault/notes", {
+    method: "POST",
+    body: JSON.stringify({ item_id: itemId, heading: question.replace(/\s+/g, " ").slice(0, 120), text }),
+  });
+
 export const removeFromVault = (entryId: number) => request<void>(`/api/vault/${entryId}`, { method: "DELETE" });
 
 export function searchVault(query: string, tag: string, cursor: number | null): Promise<VaultPage> {

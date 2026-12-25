@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+import { ChatRoot } from "@/components/chat/ChatRoot";
 import { Masthead } from "@/components/Masthead";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { SessionProvider } from "@/components/SessionProvider";
@@ -45,8 +46,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         <ThemeProvider>
           <SessionProvider authenticated={session?.authenticated ?? false}>
-            <Masthead weather={weather} />
-            <main className="container page">{children}</main>
+            <div className="app-shell">
+              <Masthead weather={weather} />
+              <main className="container page">{children}</main>
+            </div>
+            <ChatRoot />
           </SessionProvider>
         </ThemeProvider>
         <ServiceWorker />

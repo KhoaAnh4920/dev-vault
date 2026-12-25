@@ -1,9 +1,10 @@
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
-MAX_QUESTION_CHARS = 4000
+MAX_QUESTION_CHARS = 20000
+MAX_CHAT_IMAGES = 6
 
 
 class CamelModel(BaseModel):
@@ -22,6 +23,9 @@ class CitedRef(CamelModel):
 
 class ForwardedProps(CamelModel):
     item_id: int | None = None
+    image_ids: list[Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]] = Field(
+        default_factory=list, max_length=MAX_CHAT_IMAGES
+    )
     cited: list[CitedRef] = Field(default_factory=list, max_length=20)
 
 
@@ -35,6 +39,7 @@ class ChatIn(CamelModel):
 class CitedCard(CamelModel):
     ref: str
     item_id: int | None
+    vault_id: int | None = None
     url: str
     title: str
     source: str

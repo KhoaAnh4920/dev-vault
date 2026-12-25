@@ -1,5 +1,5 @@
 import { type ItemQuery, itemsPath } from "./item-query";
-import type { FeedbackReason, ItemsPage, Session, Taste, VaultEntry, VaultPage, Vote } from "./types";
+import type { FeedbackReason, IngestDraft, ItemsPage, Session, Taste, UploadedImage, VaultEntry, VaultPage, Vote } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -46,6 +46,15 @@ export const addVaultNote = (itemId: number, question: string, text: string) =>
     method: "POST",
     body: JSON.stringify({ item_id: itemId, heading: question.replace(/\s+/g, " ").slice(0, 120), text }),
   });
+
+export const uploadImage = (file: File) =>
+  request<UploadedImage>("/api/ingest/images", { method: "POST", body: file, headers: { "Content-Type": file.type } });
+
+export const getIngestDraft = (draftId: string, signal: AbortSignal) =>
+  request<IngestDraft>(`/api/ingest/drafts/${draftId}`, { signal });
+
+export const saveIngestDraft = (draftId: string, title: string, tags: string[], note: string) =>
+  request<VaultEntry>(`/api/ingest/drafts/${draftId}/save`, { method: "POST", body: JSON.stringify({ title, tags, note }) });
 
 export const removeFromVault = (entryId: number) => request<void>(`/api/vault/${entryId}`, { method: "DELETE" });
 

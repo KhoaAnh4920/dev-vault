@@ -17,7 +17,7 @@ export function MobileTabBar() {
         <Newspaper size={22} />
         Trang chủ
       </Link>
-      <Link href="/vault" aria-current={current("/vault")}>
+      <Link href="/vault" aria-current={pathname.startsWith("/vault/") ? "page" : current("/vault")}>
         <Archive size={22} />
         Kho
       </Link>

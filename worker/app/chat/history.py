@@ -2,7 +2,8 @@ from app.chat.schemas import MAX_QUESTION_CHARS, ChatMessage
 
 MAX_TURNS = 10
 MAX_ANSWER_CHARS = 2000
-LIMITS = {"user": MAX_QUESTION_CHARS, "assistant": MAX_ANSWER_CHARS}
+MAX_OLD_QUESTION_CHARS = 4000
+LIMITS = {"user": MAX_OLD_QUESTION_CHARS, "assistant": MAX_ANSWER_CHARS}
 
 
 def clip(text: str, limit: int) -> str:
@@ -16,4 +17,6 @@ def recent_history(messages: list[ChatMessage]) -> list[dict[str, str]]:
         return []
     start = questions[-MAX_TURNS:][0]
     window = kept[start : questions[-1] + 1]
-    return [{"role": item.role, "content": clip(item.content.strip(), LIMITS[item.role])} for item in window]
+    limits = [*(LIMITS[item.role] for item in window[:-1]), MAX_QUESTION_CHARS]
+    pairs = zip(window, limits, strict=True)
+    return [{"role": item.role, "content": clip(item.content.strip(), limit)} for item, limit in pairs]

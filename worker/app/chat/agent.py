@@ -32,6 +32,8 @@ from app.chat.schemas import ChatIn, ForwardedProps
 from app.chat.tools import RUNNING, TOOLS, Toolbox
 from app.config import Settings
 from app.db.connect import connect
+from app.ingest.models import IngestError
+from app.ingest.service import read_uploads, seen_text
 from app.llm.client import cached_tokens
 from app.llm.prompts import load_prompt
 from app.repo import chat_repo
@@ -41,6 +43,8 @@ MAX_MODEL_CALLS = 4
 MAX_TOOLS_PER_CALL = 3
 MAX_TOKENS = 2000
 TEMPERATURE = 0.4
+MAX_IMAGE_TEXT = 20000
+MAX_KEPT_IMAGE_TEXT = 3000
 WEEKDAYS = ("Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật")
 
 
@@ -61,6 +65,10 @@ class ModelReply:
 
 def status(text: str) -> CustomEvent:
     return CustomEvent(name="status", value=text)
+
+
+def read_images(settings: Settings, image_ids: list[str]) -> str:
+    return seen_text(read_uploads(settings, image_ids, lambda _: None)[1])[:MAX_IMAGE_TEXT]
 
 
 def open_item_context(settings: Settings, item_id: int | None) -> str:
@@ -105,6 +113,9 @@ class ChatAgent:
         try:
             async for event in self._converse():
                 yield event
+        except IngestError as exc:
+            yield RunErrorEvent(message=str(exc), code="images")
+            return
         except APIError as exc:
             log.warning("chat model failed: %s: %s", type(exc).__name__, exc)
             yield RunErrorEvent(message="AI đang bận hoặc mất kết nối. Thử hỏi lại.", code="model")
@@ -118,6 +129,13 @@ class ChatAgent:
         props = self._chat.forwarded_props
         prompt = await run_in_threadpool(system_prompt, self._settings, props)
         self._messages = [{"role": "system", "content": prompt}, *recent_history(self._chat.messages)]
+        if props.image_ids:
+            yield status(f"Đang đọc chữ trong {len(props.image_ids)} ảnh…")
+            seen = await run_in_threadpool(read_images, self._settings, props.image_ids)
+            self._messages[-1]["content"] += f"\n\nChữ trong ảnh người dùng gửi kèm:\n{seen}"
+            self._done.append(f"Đã đọc {len(props.image_ids)} ảnh")
+            yield CustomEvent(name="image_text", value=seen[:MAX_KEPT_IMAGE_TEXT])
+            yield status(self._done[0])
         reply = ModelReply()
         for turn in range(MAX_MODEL_CALLS):
             reply = ModelReply()

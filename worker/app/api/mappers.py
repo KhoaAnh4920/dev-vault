@@ -1,6 +1,7 @@
 from typing import Any
 
-from app.api.schemas import Card, Edition, ItemDetail, VaultEntry
+from app.api.schemas import Card, Edition, ItemDetail, VaultDetail, VaultEntry, VaultImageOut, VaultLinkOut
+from app.ingest.models import VaultDetails
 from app.repo.items_repo import decode_lists
 
 RAIL_SIZE = 3
@@ -8,7 +9,10 @@ SLOT_LANES = {"morning": "news", "evening": "toys"}
 
 
 def cover_url(cover_file: str | None, tier: int | None) -> str | None:
-    return f"/media/covers/{cover_file}?v={tier or 0}" if cover_file else None
+    if not cover_file:
+        return None
+    folder = "" if cover_file.startswith("ingest/") else "covers/"
+    return f"/media/{folder}{cover_file}?v={tier or 0}"
 
 
 def personal_fields(row: dict[str, Any]) -> dict[str, Any]:
@@ -72,18 +76,40 @@ def to_edition(run: dict[str, Any], rows: list[dict[str, Any]], personal: bool) 
     )
 
 
+def vault_fields(row: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "id": row["id"],
+        "item_id": row.get("item_id"),
+        "url": row["url"],
+        "title": row["title"],
+        "hook": row.get("hook") or "",
+        "source": row.get("source") or "",
+        "kind": row.get("kind") or "article",
+        "category": row.get("category"),
+        "cover_url": cover_url(row.get("cover_file"), 1),
+        "note": row.get("note") or "",
+        "tags": row.get("tags") or [],
+        "created_at": row["created_at"],
+    }
+
+
 def to_vault_entry(row: dict[str, Any]) -> VaultEntry:
-    return VaultEntry(
-        id=row["id"],
-        item_id=row.get("item_id"),
-        url=row["url"],
-        title=row["title"],
-        hook=row.get("hook") or "",
-        source=row.get("source") or "",
-        kind=row.get("kind") or "article",
-        category=row.get("category"),
-        cover_url=cover_url(row.get("cover_file"), 1),
-        note=row.get("note") or "",
-        tags=row.get("tags") or [],
-        created_at=row["created_at"],
+    return VaultEntry(**vault_fields(row))
+
+
+def to_vault_detail(row: dict[str, Any], details: VaultDetails, item: dict[str, Any] | None) -> VaultDetail:
+    item = item or {}
+    original = item.get("title") or ""
+    return VaultDetail(
+        **vault_fields(row),
+        bullets=details.bullets,
+        why_it_matters=details.why_it_matters,
+        source_text=details.source_text,
+        original_title=original if original != row["title"] else "",
+        discussion_url=item.get("discussion_url") or "",
+        links=[VaultLinkOut(**link.model_dump()) for link in details.links],
+        images=[
+            VaultImageOut(url=f"/media/{image.file}", width=image.width, height=image.height)
+            for image in details.images
+        ],
     )

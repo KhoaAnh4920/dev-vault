@@ -9,9 +9,14 @@ const shortDate = (iso: string) => iso.split("-").reverse().slice(0, 2).join("/"
 const whenText = (card: CitedCard) =>
   card.place === "vault" ? `lưu ${shortDate(card.date)}` : `${card.lane === "toys" ? "tối" : "sáng"} ${shortDate(card.date)}`;
 
-const closeWhenCovering = () => {
+export const closeWhenCovering = () => {
   if (!window.matchMedia(SIDE_BY_SIDE).matches) setOpen(false);
 };
+
+function hrefOf(card: CitedCard): string {
+  if (card.place === "vault" && card.vaultId) return `/vault/${card.vaultId}`;
+  return card.itemId === null ? "" : `/items/${card.itemId}`;
+}
 
 function CardBody({ card }: { card: CitedCard }) {
   return (
@@ -32,12 +37,12 @@ export function CitedCards({ cards }: { cards: CitedCard[] }) {
   return (
     <div className="cited">
       {cards.map((card) =>
-        card.itemId === null ? (
+        !hrefOf(card) ? (
           <a key={card.ref} className="cited-card" href={card.url} target="_blank" rel="noopener noreferrer">
             <CardBody card={card} />
           </a>
         ) : (
-          <Link key={card.ref} className="cited-card" href={`/items/${card.itemId}`} onClick={closeWhenCovering}>
+          <Link key={card.ref} className="cited-card" href={hrefOf(card)} onClick={closeWhenCovering}>
             <CardBody card={card} />
           </Link>
         ),

@@ -13,6 +13,7 @@ METHOD_LABELS = {
     "hn_post+article": "bài viết",
     "trafilatura": "bài viết",
     "source_body": "bài viết",
+    "vault": "bài đã lưu",
 }
 
 
@@ -25,7 +26,7 @@ def cut(text: str, limit: int) -> str:
 def render_document(document: dict[str, Any], limit: int) -> str:
     comments = cut("\n---\n".join(document["comments"]), limit // COMMENT_SHARE)
     head = {
-        "ref": f"item:{document['id']}",
+        "ref": document.get("ref") or f"item:{document['id']}",
         "title": document.get("title_vi") or document["title"],
         "original_title": document["title"],
         "url": document["url"],

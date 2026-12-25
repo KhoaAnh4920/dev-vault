@@ -17,3 +17,8 @@ def placeholders(count: int) -> str:
 
 def as_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
     return dict(row) if row else None
+
+
+def url_match(column: str, url: str) -> str:
+    collation = " COLLATE NOCASE" if url.startswith("https://github.com/") else ""
+    return f"{column} = ?{collation}"

@@ -101,7 +101,7 @@ def test_migration_backfills_existing_items(tmp_path: Path, monkeypatch):
     with connect(path) as connection:
         ids = publish(connection, "2026-12-20", "morning", ["ai", "dev"])
     monkeypatch.setattr(migrations, "migration_files", lambda: files)
-    assert migrations.migrate(path) == 3
+    assert migrations.migrate(path) == files[-1][0]
     with connect(path) as connection:
         assert ids_of(list_published(connection, PublishedFilter(query="dien toan"), 20)[0]) == ids
 

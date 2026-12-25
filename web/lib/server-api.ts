@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { type ItemQuery, itemsPath } from "./item-query";
-import type { Feed, ItemDetail, ItemsPage, Session, Weather } from "./types";
+import type { Feed, ItemDetail, ItemsPage, Session, VaultDetail, Weather } from "./types";
 
 const WORKER_URL = process.env.WORKER_URL ?? "http://127.0.0.1:8000";
 const TIMEOUT_MS = 6000;
@@ -34,5 +34,7 @@ export const fetchFeed = () => getJson<Feed>("/api/feed");
 export const fetchItems = (query: ItemQuery) => getJson<ItemsPage>(itemsPath(query));
 
 export const fetchItem = (id: string) => getJson<ItemDetail>(`/api/items/${encodeURIComponent(id)}`);
+
+export const fetchVaultEntry = cache((id: string) => getJson<VaultDetail>(`/api/vault/${encodeURIComponent(id)}`));
 
 export const fetchWeather = () => getJson<Weather>("/api/weather");

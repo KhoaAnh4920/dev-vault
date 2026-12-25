@@ -54,7 +54,7 @@ type ListProps = { entries: VaultEntry[]; status: string; filtered: boolean; onR
 function VaultList({ entries, status, filtered, onRemove }: ListProps) {
   if (status === "error") return <p className="empty">Không tải được Kho. Thử lại sau.</p>;
   if (status === "ready" && !entries.length) {
-    return <p className="empty">{filtered ? "Không có bài nào khớp." : "Kho còn trống. Bấm biểu tượng lưu ở bài bất kỳ."}</p>;
+    return <p className="empty">{filtered ? "Không có bài nào khớp." : "Kho còn trống. Bấm biểu tượng lưu ở bài bất kỳ, hoặc dán link vào Hỏi AI."}</p>;
   }
   return (
     <div>
@@ -69,7 +69,7 @@ function VaultRow({ entry, onRemove }: { entry: VaultEntry; onRemove: (entry: Va
   const remove = () => {
     if (!entry.note || confirmNoteLoss()) void onRemove(entry);
   };
-  const href = entry.item_id ? `/items/${entry.item_id}` : entry.url;
+  const href = `/vault/${entry.id}`;
   return (
     <article className="vault-entry">
       <Link href={href} aria-label={entry.title}>

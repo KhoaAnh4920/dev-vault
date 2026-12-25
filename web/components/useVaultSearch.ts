@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { VAULT_CHANGED } from "@/lib/chat/ingest";
 import { forgetSavedNotes } from "@/lib/chat/store";
 import { removeFromVault, searchVault } from "@/lib/client-api";
 import { rememberOwnerState } from "@/lib/client-cache";
@@ -31,6 +32,12 @@ export function useVaultSearch() {
   useEffect(() => {
     const timer = setTimeout(() => void load(null, false), DEBOUNCE_MS);
     return () => clearTimeout(timer);
+  }, [load]);
+
+  useEffect(() => {
+    const reload = () => void load(null, false);
+    window.addEventListener(VAULT_CHANGED, reload);
+    return () => window.removeEventListener(VAULT_CHANGED, reload);
   }, [load]);
 
   const remove = async (removed: VaultEntry) => {

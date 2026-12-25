@@ -1,5 +1,6 @@
 import io
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urljoin
@@ -17,6 +18,9 @@ HN_ITEM_PREFIX = "https://news.ycombinator.com/item"
 META_RE = re.compile(r"<meta\s[^>]*>", re.I)
 ATTR_RE = re.compile(r'([\w:-]+)\s*=\s*("([^"]*)"|\'([^\']*)\')')
 IMAGE_KEYS = ("og:image", "og:image:url", "og:image:secure_url", "twitter:image", "twitter:image:src")
+
+
+Fetch = Callable[..., tuple[str, bytes]]
 
 
 @dataclass(frozen=True)
@@ -62,9 +66,9 @@ def page_candidates(item: RawItem) -> list[str]:
     return [url for url in (item.image_url, page_image(item.url)) if url]
 
 
-def download_image(url: str, min_width: int) -> Image.Image | None:
+def download_image(url: str, min_width: int, fetch: Fetch = get_limited) -> Image.Image | None:
     try:
-        content_type, body = get_limited(url, MAX_IMAGE_BYTES, timeout=12)
+        content_type, body = fetch(url, MAX_IMAGE_BYTES, timeout=12)
         if not content_type.startswith("image/"):
             return None
         image = Image.open(io.BytesIO(body))
@@ -83,9 +87,9 @@ def save_webp(image: Image.Image, path: Path, width: int) -> None:
     image.save(path, "WEBP", quality=80, method=4)
 
 
-def first_image(urls: list[str], min_width: int) -> Image.Image | None:
+def first_image(urls: list[str], min_width: int, fetch: Fetch = get_limited) -> Image.Image | None:
     for url in urls:
-        if image := download_image(url, min_width):
+        if image := download_image(url, min_width, fetch):
             return image
     return None
 

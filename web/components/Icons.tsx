@@ -115,6 +115,20 @@ export const ArrowUp = ({ size = 16 }: IconProps) => (
   </svg>
 );
 
+export const Picture = ({ size = 16 }: IconProps) => (
+  <svg {...base(size)}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <circle cx="9" cy="10" r="2" />
+    <path d="m21 16-5-5L5 20" />
+  </svg>
+);
+
+export const LinkMark = ({ size = 16 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+  </svg>
+);
+
 export const Newspaper = ({ size = 16 }: IconProps) => (
   <svg {...base(size)}>
     <path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" />

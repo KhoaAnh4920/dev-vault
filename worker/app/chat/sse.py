@@ -47,5 +47,6 @@ async def encode_stream(
         producer.cancel()
 
 
-def sse_response(events: AsyncIterator[BaseEvent]) -> StreamingResponse:
-    return StreamingResponse(encode_stream(events), media_type="text/event-stream", headers=HEADERS)
+def sse_response(events: AsyncIterator[BaseEvent], timeout: float = RUN_TIMEOUT_SECONDS) -> StreamingResponse:
+    stream = encode_stream(events, timeout=timeout)
+    return StreamingResponse(stream, media_type="text/event-stream", headers=HEADERS)

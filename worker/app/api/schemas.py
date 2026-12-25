@@ -89,6 +89,28 @@ class VaultEntry(BaseModel):
     created_at: datetime
 
 
+class VaultImageOut(BaseModel):
+    url: str
+    width: int
+    height: int
+
+
+class VaultLinkOut(BaseModel):
+    url: str
+    title: str
+    kind: str
+
+
+class VaultDetail(VaultEntry):
+    bullets: list[str]
+    why_it_matters: str
+    source_text: str
+    original_title: str
+    discussion_url: str
+    links: list[VaultLinkOut]
+    images: list[VaultImageOut]
+
+
 class VaultPage(BaseModel):
     entries: list[VaultEntry]
     next_cursor: int | None

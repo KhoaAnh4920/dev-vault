@@ -11,6 +11,7 @@ import { loginPath } from "@/lib/routes";
 import { Bookmark, Check } from "../Icons";
 import { CitedCards } from "./CitedCards";
 import { CopyButton } from "./CopyButton";
+import { IngestResult } from "./IngestPreview";
 import { RichText } from "./RichText";
 
 const NOTICES: Partial<Record<AssistantMessage["state"], string>> = {
@@ -30,8 +31,9 @@ export const ChatAnswer = memo(function ChatAnswer({ answer }: { answer: Assista
       ) : null}
       {answer.content ? <RichText text={answer.content} /> : null}
       <CitedCards cards={answer.cards} />
+      {answer.ingest ? <IngestResult answerId={answer.id} ingest={answer.ingest} /> : null}
       <Notice answer={answer} />
-      {answer.state === "done" ? <AnswerActions answer={answer} /> : null}
+      {answer.state === "done" && !answer.ingest ? <AnswerActions answer={answer} /> : null}
     </div>
   );
 });
@@ -46,7 +48,7 @@ function Notice({ answer }: { answer: AssistantMessage }) {
         <Link href={loginPath(pathname)}>Đăng nhập lại</Link>
       ) : (
         <button type="button" onClick={() => retry(answer)}>
-          Hỏi lại
+          {answer.ingest ? "Đọc lại" : "Hỏi lại"}
         </button>
       )}
     </div>

@@ -4,6 +4,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 
 from app.config import Settings
+from app.ingest.sweep import sweep_ingest
 from app.pipeline.edition import AlreadyRunning, run_edition
 from app.services.backup import backup_database
 from app.sources.models import Slot
@@ -25,6 +26,7 @@ def build_scheduler(settings: Settings) -> BackgroundScheduler:
         ("edition-morning", settings.morning_cron, scheduled_edition, ["morning"]),
         ("edition-evening", settings.evening_cron, scheduled_edition, ["evening"]),
         ("backup", settings.backup_cron, backup_database, []),
+        ("ingest-sweep", settings.ingest_sweep_cron, sweep_ingest, []),
     )
     for job_id, expression, func, args in jobs:
         trigger = CronTrigger.from_crontab(expression, timezone=settings.timezone)

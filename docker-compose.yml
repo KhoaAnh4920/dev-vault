@@ -3,7 +3,7 @@ name: devvault
 services:
   worker:
     build: ./worker
-    image: devvault-worker:0.4.1
+    image: devvault-worker:0.5.0
     env_file: .env
     environment:
       DATA_DIR: /data
@@ -25,7 +25,7 @@ services:
       context: ./web
       args:
         WORKER_URL: http://worker:8000
-    image: devvault-web:0.4.1
+    image: devvault-web:0.5.0
     environment:
       WORKER_URL: http://worker:8000
     ports:

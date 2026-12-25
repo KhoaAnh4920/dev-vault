@@ -354,6 +354,75 @@
         }
       }
     },
+    "/api/vault/{entry_id}": {
+      "get": {
+        "summary": "Get Vault Entry",
+        "operationId": "get_vault_entry_api_vault__entry_id__get",
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Entry Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Vault",
+        "operationId": "delete_vault_api_vault__entry_id__delete",
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Entry Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/vault/notes": {
       "post": {
         "summary": "Post Vault Note",
@@ -378,38 +447,6 @@
                 }
               }
             }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/vault/{entry_id}": {
-      "delete": {
-        "summary": "Delete Vault",
-        "operationId": "delete_vault_api_vault__entry_id__delete",
-        "parameters": [
-          {
-            "name": "entry_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Entry Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -660,6 +697,145 @@
           }
         }
       }
+    },
+    "/api/ingest/images": {
+      "post": {
+        "summary": "Post Image",
+        "operationId": "post_image_api_ingest_images_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadedImage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ingest": {
+      "post": {
+        "summary": "Post Ingest",
+        "operationId": "post_ingest_api_ingest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ingest/drafts/{draft_id}": {
+      "get": {
+        "summary": "Get Draft",
+        "operationId": "get_draft_api_ingest_drafts__draft_id__get",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ingest/drafts/{draft_id}/save": {
+      "post": {
+        "summary": "Save Draft",
+        "operationId": "save_draft_api_ingest_drafts__draft_id__save_post",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftSaveIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -896,6 +1072,188 @@
         ],
         "title": "CitedRef"
       },
+      "DraftOut": {
+        "properties": {
+          "draftId": {
+            "type": "string",
+            "title": "Draftid"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "duplicate",
+              "notice"
+            ],
+            "title": "Outcome"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "duplicateId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicateid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "social_post",
+              "article",
+              "repo",
+              "video"
+            ],
+            "title": "Kind"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "hook": {
+            "type": "string",
+            "title": "Hook"
+          },
+          "bullets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Bullets"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "suggestedTags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Suggestedtags"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/IngestLink"
+            },
+            "type": "array",
+            "title": "Links"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/UploadedImage"
+            },
+            "type": "array",
+            "title": "Images"
+          },
+          "coverUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverurl"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "reading": {
+            "type": "string",
+            "title": "Reading"
+          }
+        },
+        "type": "object",
+        "required": [
+          "draftId",
+          "status",
+          "outcome",
+          "error",
+          "message",
+          "duplicateId",
+          "kind",
+          "source",
+          "url",
+          "title",
+          "hook",
+          "bullets",
+          "category",
+          "tags",
+          "suggestedTags",
+          "links",
+          "images",
+          "coverUrl",
+          "warnings",
+          "reading"
+        ],
+        "title": "DraftOut"
+      },
+      "DraftSaveIn": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "tags": {
+            "items": {
+              "type": "string",
+              "maxLength": 40,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Tags"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 5000,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "DraftSaveIn"
+      },
       "Edition": {
         "properties": {
           "id": {
@@ -1028,6 +1386,15 @@
             ],
             "title": "Itemid"
           },
+          "imageIds": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Imageids"
+          },
           "cited": {
             "items": {
               "$ref": "#/components/schemas/CitedRef"
@@ -1066,6 +1433,72 @@
           "status"
         ],
         "title": "Health"
+      },
+      "IngestIn": {
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Threadid"
+          },
+          "runId": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Runid"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "title": "Text",
+            "default": ""
+          },
+          "imageIds": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Imageids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "threadId",
+          "runId"
+        ],
+        "title": "IngestIn"
+      },
+      "IngestLink": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "social_post",
+              "article",
+              "repo",
+              "video"
+            ],
+            "title": "Kind",
+            "default": "article"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "title"
+        ],
+        "title": "IngestLink"
       },
       "ItemDetail": {
         "properties": {
@@ -1392,6 +1825,34 @@
         ],
         "title": "TriggerOut"
       },
+      "UploadedImage": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "width",
+          "height"
+        ],
+        "title": "UploadedImage"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -1431,6 +1892,143 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VaultDetail": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "hook": {
+            "type": "string",
+            "title": "Hook"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "cover_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Url"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "bullets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Bullets"
+          },
+          "why_it_matters": {
+            "type": "string",
+            "title": "Why It Matters"
+          },
+          "source_text": {
+            "type": "string",
+            "title": "Source Text"
+          },
+          "original_title": {
+            "type": "string",
+            "title": "Original Title"
+          },
+          "discussion_url": {
+            "type": "string",
+            "title": "Discussion Url"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/VaultLinkOut"
+            },
+            "type": "array",
+            "title": "Links"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/VaultImageOut"
+            },
+            "type": "array",
+            "title": "Images"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "item_id",
+          "url",
+          "title",
+          "hook",
+          "source",
+          "kind",
+          "category",
+          "cover_url",
+          "note",
+          "tags",
+          "created_at",
+          "bullets",
+          "why_it_matters",
+          "source_text",
+          "original_title",
+          "discussion_url",
+          "links",
+          "images"
+        ],
+        "title": "VaultDetail"
       },
       "VaultEntry": {
         "properties": {
@@ -1525,6 +2123,29 @@
         ],
         "title": "VaultEntry"
       },
+      "VaultImageOut": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "width",
+          "height"
+        ],
+        "title": "VaultImageOut"
+      },
       "VaultIn": {
         "properties": {
           "item_id": {
@@ -1549,6 +2170,29 @@
           "item_id"
         ],
         "title": "VaultIn"
+      },
+      "VaultLinkOut": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "title",
+          "kind"
+        ],
+        "title": "VaultLinkOut"
       },
       "VaultNoteIn": {
         "properties": {

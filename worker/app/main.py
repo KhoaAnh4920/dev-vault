@@ -12,7 +12,9 @@ from app.chat.routes import router as chat_router
 from app.config import get_settings
 from app.db.connect import connect
 from app.db.migrate import migrate
-from app.repo import runs_repo, sources_repo
+from app.ingest.routes import router as ingest_router
+from app.ingest.service import INTERRUPTED
+from app.repo import ingest_repo, runs_repo, sources_repo
 from app.scheduler import build_scheduler
 from app.sources.registry import all_specs
 
@@ -25,10 +27,12 @@ log = logging.getLogger("devvault")
 def prepare_storage() -> None:
     settings = get_settings()
     settings.covers_dir.mkdir(parents=True, exist_ok=True)
+    settings.ingest_tmp_dir.mkdir(parents=True, exist_ok=True)
     version = migrate(settings.db_path)
     with connect(settings.db_path) as connection:
         sources_repo.sync_sources(connection, [(spec.key, spec.name, spec.slot) for spec in all_specs()])
         stale = runs_repo.fail_stale_runs(connection)
+        ingest_repo.fail_running(connection, INTERRUPTED)
     log.info("database ready at schema v%s, %s stale runs closed", version, stale)
 
 
@@ -50,4 +54,5 @@ install_guard(app)
 app.include_router(router)
 app.include_router(auth_router)
 app.include_router(chat_router)
+app.include_router(ingest_router)
 app.mount("/media", StaticFiles(directory=get_settings().media_dir), name="media")

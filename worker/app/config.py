@@ -11,7 +11,7 @@ Thinking = Literal["disabled", "enabled"]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", env_ignore_empty=True, extra="ignore")
 
     deepseek_api_key: str = ""
     deepseek_base_url: str = "https://api.deepseek.com"
@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     summarize_thinking: Thinking = "enabled"
     chat_model: str = "deepseek-flash"
     chat_thinking: Thinking = "disabled"
+    ingest_model: str = "deepseek-flash"
+    ingest_thinking: Thinking = "enabled"
+    openai_api_key: str = ""
+    openai_vision_model: str = "gpt-6.2-sol"
+    openai_stt_model: str = "gpt-transcribe"
     model_prices_per_m: dict[str, tuple[float, float, float]] = {
         "deepseek-flash": (0.30, 0.03, 1.20),
         "deepseek-chat": (0.30, 0.03, 1.20),
@@ -47,6 +52,10 @@ class Settings(BaseSettings):
     evening_cron: str = "30 20 * * *"
     backup_cron: str = "15 3 * * *"
     backup_keep: int = 7
+    ingest_sweep_cron: str = "30 3 * * *"
+    ingest_tmp_hours: int = 24
+    ingest_text_limit: int = 60000
+    ingest_link_limit: int = 8000
     scheduler_enabled: bool = True
 
     devvault_telegram_bot_token: str = ""
@@ -73,6 +82,14 @@ class Settings(BaseSettings):
     @property
     def covers_dir(self) -> Path:
         return self.media_dir / "covers"
+
+    @property
+    def ingest_dir(self) -> Path:
+        return self.media_dir / "ingest"
+
+    @property
+    def ingest_tmp_dir(self) -> Path:
+        return self.ingest_dir / "tmp"
 
     @property
     def backups_dir(self) -> Path:

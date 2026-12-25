@@ -14,7 +14,8 @@ from app.chat.history import clip
 from app.chat.schemas import CitedCard
 from app.config import Settings
 from app.db.connect import connect
-from app.repo import chat_repo
+from app.ingest.vault_view import vault_document
+from app.repo import chat_repo, vault_repo
 from app.repo.chat_repo import ItemSearch
 from app.repo.published_repo import Lane
 
@@ -44,6 +45,10 @@ class GetItemContent(ToolArgs):
     item_id: int = Field(description="Số trong ref item:<id>")
 
 
+class GetVaultContent(ToolArgs):
+    vault_id: int = Field(description="Số trong ref vault:<id>")
+
+
 def function_tool(name: str, description: str, schema: type[ToolArgs]) -> dict[str, Any]:
     parameters = schema.model_json_schema()
     return {"type": "function", "function": {"name": name, "description": description, "parameters": parameters}}
@@ -61,11 +66,17 @@ TOOLS = [
         "Đọc nội dung gốc của một bài: README, bài viết hoặc transcript, kèm bình luận.",
         GetItemContent,
     ),
+    function_tool(
+        "get_vault_content",
+        "Đọc toàn bộ một bài trong Kho: chữ gốc của bài Facebook, bài viết, README hoặc transcript, kèm ghi chú riêng.",
+        GetVaultContent,
+    ),
 ]
 RUNNING = {
     "search_items": "Đang tìm trong bản tin…",
     "search_vault": "Đang tìm trong Kho…",
     "get_item_content": "Đang đọc bài…",
+    "get_vault_content": "Đang đọc bài trong Kho…",
 }
 
 
@@ -84,11 +95,12 @@ class Toolbox:
         self._db_path = settings.db_path
         self._zone = ZoneInfo(settings.timezone)
         self._cards: dict[str, CitedCard] = {}
-        self._read: set[int] = set()
+        self._read: set[str] = set()
         self._handlers: dict[str, tuple[type[ToolArgs], Callable[..., ToolOutcome]]] = {
             "search_items": (SearchItems, self._search_items),
             "search_vault": (SearchVault, self._search_vault),
             "get_item_content": (GetItemContent, self._get_item_content),
+            "get_vault_content": (GetVaultContent, self._get_vault_content),
         }
 
     def run(self, name: str, raw_args: str) -> ToolOutcome:
@@ -127,13 +139,26 @@ class Toolbox:
         return ToolOutcome(self._results([self._vault_result(row) for row in rows]), "Đã tìm trong Kho")
 
     def _get_item_content(self, connection: sqlite3.Connection, args: GetItemContent) -> ToolOutcome:
-        if args.item_id in self._read:
+        ref = f"item:{args.item_id}"
+        if ref in self._read:
             return ToolOutcome("already read: see the earlier result for this item", "")
         document = chat_repo.item_document(connection, args.item_id)
         if not document:
             return ToolOutcome("error: item not found", "")
-        self._read.add(args.item_id)
+        self._read.add(ref)
         self._item_card(document)
+        return ToolOutcome(document, describe_reading(document))
+
+    def _get_vault_content(self, connection: sqlite3.Connection, args: GetVaultContent) -> ToolOutcome:
+        ref = f"vault:{args.vault_id}"
+        if ref in self._read:
+            return ToolOutcome("already read: see the earlier result for this entry", "")
+        row = vault_repo.get_entry(connection, args.vault_id)
+        if not row:
+            return ToolOutcome("error: vault entry not found", "")
+        self._read.add(ref)
+        self._vault_result(row)
+        document = vault_document(connection, row)
         return ToolOutcome(document, describe_reading(document))
 
     def _results(self, results: list[dict[str, Any]]) -> str:
@@ -144,6 +169,7 @@ class Toolbox:
         card = CitedCard(
             ref=f"item:{row['id']}",
             item_id=row["id"],
+            vault_id=row.get("vault_id"),
             url=row["url"],
             title=row.get("title_vi") or row["title"],
             source=row["source"],
@@ -174,6 +200,7 @@ class Toolbox:
         card = CitedCard(
             ref=f"vault:{row['id']}",
             item_id=row.get("item_id"),
+            vault_id=row["id"],
             url=row["url"],
             title=row["title"],
             source=row.get("source") or "",

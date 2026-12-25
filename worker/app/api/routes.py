@@ -6,9 +6,10 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 
+from app.api import deps
 from app.api.deps import Db
 from app.api.guard import CurrentSession
-from app.api.mappers import to_card, to_detail, to_edition, to_vault_entry
+from app.api.mappers import to_card, to_detail, to_edition, to_vault_detail, to_vault_entry
 from app.api.schemas import (
     Edition,
     Feed,
@@ -18,12 +19,15 @@ from app.api.schemas import (
     ItemsPage,
     TriggerIn,
     TriggerOut,
+    VaultDetail,
     VaultEntry,
     VaultIn,
     VaultNoteIn,
     VaultPage,
 )
 from app.config import get_settings
+from app.ingest.images import remove_media
+from app.ingest.vault_view import own_details, stored_details
 from app.pipeline.edition import AlreadyRunning, is_running, run_edition
 from app.repo import items_repo, runs_repo, settings_repo, vault_repo
 from app.repo.published_repo import Lane, PublishedFilter, list_published
@@ -111,6 +115,15 @@ def get_vault(connection: Db, q: str = "", tag: str = "", cursor: int | None = N
     return VaultPage(entries=entries, next_cursor=next_cursor, tags=vault_repo.all_tags(connection))
 
 
+@router.get("/vault/{entry_id}")
+def get_vault_entry(connection: Db, entry_id: int) -> VaultDetail:
+    row = vault_repo.get_entry(connection, entry_id)
+    if not row:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "entry not found")
+    item = items_repo.get_stored_item(connection, row["item_id"]) if row["item_id"] is not None else None
+    return to_vault_detail(row, stored_details(connection, row, item), item)
+
+
 def saved_entry(connection: Db, entry_id: int) -> VaultEntry:
     entry = vault_repo.get_entry(connection, entry_id)
     assert entry
@@ -136,8 +149,10 @@ def post_vault_note(connection: Db, body: VaultNoteIn) -> VaultEntry:
 
 @router.delete("/vault/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_vault(connection: Db, entry_id: int) -> Response:
+    media_dir = own_details(vault_repo.get_entry(connection, entry_id)).media_dir
     if not vault_repo.delete_entry(connection, entry_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "entry not found")
+    remove_media(deps.get_settings(), media_dir)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

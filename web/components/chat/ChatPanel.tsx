@@ -2,12 +2,13 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { activeArticle, ask, newConversation, setOpen } from "@/lib/chat/store";
-import type { ChatMessage } from "@/lib/chat/types";
+import type { ChatMessage, UserMessage } from "@/lib/chat/types";
 import { Close, Compose } from "../Icons";
 import { ChatAnswer } from "./ChatAnswer";
 import { ChatComposer } from "./ChatComposer";
 import { useChat } from "./useChat";
 import { MOBILE, useMediaQuery } from "./useMediaQuery";
+import { useAttachments } from "./useAttachments";
 import { useMobileSheet } from "./useMobileSheet";
 
 const STARTERS = ["Đã lưu gì để quản lý Docker trên mini PC?", "Tuần này có gì mới về AI coding?", "Đồ chơi dev nào điểm cao nhất tuần này?"];
@@ -18,6 +19,7 @@ export function ChatPanel() {
   const mobile = useMediaQuery(MOBILE);
   const panel = useRef<HTMLElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const attachments = useAttachments();
   useMobileSheet(panel, mobile);
   useEffect(() => {
     const previous = document.activeElement;
@@ -31,10 +33,11 @@ export function ChatPanel() {
   return (
     <>
       {mobile ? <div className="chat-scrim" onClick={() => setOpen(false)} /> : null}
-      <section ref={panel} className="chat" role="dialog" aria-modal={mobile} aria-label="Hỏi AI" data-sheet={activeArticle(chat) ? "partial" : "full"}>
+      <section ref={panel} className="chat" role="dialog" aria-modal={mobile} aria-label="Hỏi AI" data-sheet={activeArticle(chat) ? "partial" : "full"} data-dropping={attachments.dropping} {...attachments.dropZone}>
         <ChatHeader />
         <Thread messages={chat.messages} />
-        <ChatComposer input={input} />
+        <ChatComposer input={input} attachments={attachments} />
+        {attachments.dropping ? <div className="drop-hint">Thả ảnh vào đây</div> : null}
       </section>
     </>
   );
@@ -72,13 +75,26 @@ function Thread({ messages }: { messages: ChatMessage[] }) {
       {messages.length ? null : <Starters />}
       {messages.map((message) =>
         message.role === "user" ? (
-          <p key={message.id} className="question">
-            {message.content}
-          </p>
+          <Question key={message.id} message={message} />
         ) : (
           <ChatAnswer key={message.id} answer={message} />
         ),
       )}
+    </div>
+  );
+}
+
+function Question({ message }: { message: UserMessage }) {
+  return (
+    <div className="asked">
+      {message.images?.length ? (
+        <div className="asked-images">
+          {message.images.map((image, index) => (
+            <img key={image.id} src={image.url} alt={`Ảnh ${index + 1} đã gửi`} loading="lazy" />
+          ))}
+        </div>
+      ) : null}
+      {message.content ? <p className="question">{message.content}</p> : null}
     </div>
   );
 }

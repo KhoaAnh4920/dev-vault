@@ -5,8 +5,11 @@ export type SavedChat = { threadId: string; open: boolean; dismissedId: number |
 const KEY = "devvault-chat-v1";
 const MAX_MESSAGES = 40;
 
-const settle = (message: ChatMessage): ChatMessage =>
-  message.role === "assistant" && message.state === "streaming" ? { ...message, state: "interrupted" } : message;
+function settle(message: ChatMessage): ChatMessage {
+  if (message.role === "user") return message;
+  const ingest = message.ingest?.phase === "saving" ? { ...message.ingest, phase: "editing" as const } : message.ingest;
+  return { ...message, ingest, state: message.state === "streaming" ? "interrupted" : message.state };
+}
 
 export function loadChat(): SavedChat | null {
   try {

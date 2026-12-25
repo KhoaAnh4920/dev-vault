@@ -4,7 +4,7 @@ from typing import Any
 
 from app.db.connect import utc_now
 from app.llm.schemas import FeedbackReason, FeedbackSignal, ItemScore, Summary
-from app.repo.rows import dumps, loads, placeholders
+from app.repo.rows import dumps, loads, placeholders, url_match
 from app.sources.models import RawItem
 
 ITEM_COLUMNS = (
@@ -161,6 +161,25 @@ def edition_items(connection: sqlite3.Connection, run_id: int) -> list[dict[str,
 def get_item(connection: sqlite3.Connection, item_id: int) -> dict[str, Any] | None:
     row = connection.execute(CARD_SELECT + "WHERE i.id = ?", (item_id,)).fetchone()
     return dict(row) if row else None
+
+
+def find_selected_id(connection: sqlite3.Connection, canonical: str) -> int | None:
+    same_url = url_match("canonical_url", canonical)
+    row = connection.execute(
+        f"SELECT id FROM items WHERE status = 'selected' AND {same_url} LIMIT 1",
+        (canonical,),
+    ).fetchone()
+    return row["id"] if row else None
+
+
+def get_stored_item(connection: sqlite3.Connection, item_id: int) -> dict[str, Any] | None:
+    row = connection.execute("SELECT * FROM items WHERE id = ?", (item_id,)).fetchone()
+    return decode_lists(dict(row)) if row else None
+
+
+def get_content(connection: sqlite3.Connection, item_id: int) -> str:
+    row = connection.execute("SELECT text FROM item_contents WHERE item_id = ?", (item_id,)).fetchone()
+    return row["text"] if row else ""
 
 
 def set_feedback(connection: sqlite3.Connection, item_id: int, vote: str | None, reason: FeedbackReason | None) -> None:

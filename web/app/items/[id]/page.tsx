@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArticleDock } from "@/components/chat/ArticleDock";
 import { RichText } from "@/components/chat/RichText";
 import { CoverImage } from "@/components/CoverImage";
+import { ArticleBody } from "@/components/ArticleBody";
 import { InlineText } from "@/components/InlineText";
 import { StoryCard, TopicBadge } from "@/components/Stories";
 import { timeAgo } from "@/lib/format";
@@ -86,36 +87,5 @@ async function RelatedNews({ item }: { item: ItemDetail }) {
         ))}
       </div>
     </section>
-  );
-}
-
-function ArticleBody({ item }: { item: ItemDetail }) {
-  return (
-    <>
-      {item.bullets.length ? (
-        <ul className="article-points">
-          {item.bullets.map((point) => (
-            <li key={point}>
-              <InlineText text={point} />
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {item.why_it_matters ? (
-        <div className="why">
-          <b>Vì sao đáng đọc</b>
-          <InlineText text={item.why_it_matters} />
-        </div>
-      ) : null}
-      {item.tags.length ? (
-        <div className="row">
-          {item.tags.map((tag) => (
-            <span key={tag} className="tag">
-              {tag}
-            </span>
-          ))}
-        </div>
-      ) : null}
-    </>
   );
 }

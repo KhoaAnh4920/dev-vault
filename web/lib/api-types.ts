@@ -90,6 +90,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/vault/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Vault Entry */
+        get: operations["get_vault_entry_api_vault__entry_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Vault */
+        delete: operations["delete_vault_api_vault__entry_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/vault/notes": {
         parameters: {
             query?: never;
@@ -102,23 +120,6 @@ export interface paths {
         /** Post Vault Note */
         post: operations["post_vault_note_api_vault_notes_post"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/vault/{entry_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete Vault */
-        delete: operations["delete_vault_api_vault__entry_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -278,6 +279,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ingest/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Image */
+        post: operations["post_image_api_ingest_images_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ingest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Ingest */
+        post: operations["post_ingest_api_ingest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ingest/drafts/{draft_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Draft */
+        get: operations["get_draft_api_ingest_drafts__draft_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ingest/drafts/{draft_id}/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Draft */
+        post: operations["save_draft_api_ingest_drafts__draft_id__save_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -361,6 +430,67 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** DraftOut */
+        DraftOut: {
+            /** Draftid */
+            draftId: string;
+            /** Status */
+            status: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "preview" | "duplicate" | "notice";
+            /** Error */
+            error: string;
+            /** Message */
+            message: string;
+            /** Duplicateid */
+            duplicateId: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "social_post" | "article" | "repo" | "video";
+            /** Source */
+            source: string;
+            /** Url */
+            url: string;
+            /** Title */
+            title: string;
+            /** Hook */
+            hook: string;
+            /** Bullets */
+            bullets: string[];
+            /** Category */
+            category: string;
+            /** Tags */
+            tags: string[];
+            /** Suggestedtags */
+            suggestedTags: string[];
+            /** Links */
+            links: components["schemas"]["IngestLink"][];
+            /** Images */
+            images: components["schemas"]["UploadedImage"][];
+            /** Coverurl */
+            coverUrl: string | null;
+            /** Warnings */
+            warnings: string[];
+            /** Reading */
+            reading: string;
+        };
+        /** DraftSaveIn */
+        DraftSaveIn: {
+            /** Title */
+            title: string;
+            /** Tags */
+            tags?: string[];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
         /** Edition */
         Edition: {
             /** Id */
@@ -397,6 +527,8 @@ export interface components {
         ForwardedProps: {
             /** Itemid */
             itemId?: number | null;
+            /** Imageids */
+            imageIds?: string[];
             /** Cited */
             cited?: components["schemas"]["CitedRef"][];
         };
@@ -412,6 +544,33 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** IngestIn */
+        IngestIn: {
+            /** Threadid */
+            threadId: string;
+            /** Runid */
+            runId: string;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            /** Imageids */
+            imageIds?: string[];
+        };
+        /** IngestLink */
+        IngestLink: {
+            /** Url */
+            url: string;
+            /** Title */
+            title: string;
+            /**
+             * Kind
+             * @default article
+             * @enum {string}
+             */
+            kind: "social_post" | "article" | "repo" | "video";
         };
         /** ItemDetail */
         ItemDetail: {
@@ -529,6 +688,17 @@ export interface components {
              */
             slot: "morning" | "evening";
         };
+        /** UploadedImage */
+        UploadedImage: {
+            /** Id */
+            id: string;
+            /** Url */
+            url: string;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -541,6 +711,50 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VaultDetail */
+        VaultDetail: {
+            /** Id */
+            id: number;
+            /** Item Id */
+            item_id: number | null;
+            /** Url */
+            url: string;
+            /** Title */
+            title: string;
+            /** Hook */
+            hook: string;
+            /** Source */
+            source: string;
+            /** Kind */
+            kind: string;
+            /** Category */
+            category: string | null;
+            /** Cover Url */
+            cover_url: string | null;
+            /** Note */
+            note: string;
+            /** Tags */
+            tags: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Bullets */
+            bullets: string[];
+            /** Why It Matters */
+            why_it_matters: string;
+            /** Source Text */
+            source_text: string;
+            /** Original Title */
+            original_title: string;
+            /** Discussion Url */
+            discussion_url: string;
+            /** Links */
+            links: components["schemas"]["VaultLinkOut"][];
+            /** Images */
+            images: components["schemas"]["VaultImageOut"][];
         };
         /** VaultEntry */
         VaultEntry: {
@@ -572,12 +786,30 @@ export interface components {
              */
             created_at: string;
         };
+        /** VaultImageOut */
+        VaultImageOut: {
+            /** Url */
+            url: string;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+        };
         /** VaultIn */
         VaultIn: {
             /** Item Id */
             item_id: number;
             /** Note */
             note?: string | null;
+        };
+        /** VaultLinkOut */
+        VaultLinkOut: {
+            /** Url */
+            url: string;
+            /** Title */
+            title: string;
+            /** Kind */
+            kind: string;
         };
         /** VaultNoteIn */
         VaultNoteIn: {
@@ -820,26 +1052,24 @@ export interface operations {
             };
         };
     };
-    post_vault_note_api_vault_notes_post: {
+    get_vault_entry_api_vault__entry_id__get: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                entry_id: number;
+            };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VaultNoteIn"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VaultEntry"];
+                    "application/json": components["schemas"]["VaultDetail"];
                 };
             };
             /** @description Validation Error */
@@ -870,6 +1100,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_vault_note_api_vault_notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VaultNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VaultEntry"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -1116,6 +1379,123 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_image_api_ingest_images_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadedImage"];
+                };
+            };
+        };
+    };
+    post_ingest_api_ingest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_draft_api_ingest_drafts__draft_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_draft_api_ingest_drafts__draft_id__save_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftSaveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VaultEntry"];
+                };
             };
             /** @description Validation Error */
             422: {

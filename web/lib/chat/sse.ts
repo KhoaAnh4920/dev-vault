@@ -1,4 +1,4 @@
-import type { ChatEvent, ChatRequest } from "./types";
+import type { ChatEvent, ChatRequest, IngestRequest } from "./types";
 
 export class SessionExpired extends Error {}
 
@@ -30,14 +30,18 @@ async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<Cha
   }
 }
 
-export async function* streamChat(request: ChatRequest, signal: AbortSignal): AsyncGenerator<ChatEvent> {
-  const response = await fetch("/api/chat", {
+export const streamChat = (request: ChatRequest, signal: AbortSignal) => streamEvents("/api/chat", request, signal);
+
+export const streamIngest = (request: IngestRequest, signal: AbortSignal) => streamEvents("/api/ingest", request, signal);
+
+async function* streamEvents(path: string, request: unknown, signal: AbortSignal): AsyncGenerator<ChatEvent> {
+  const response = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
     body: JSON.stringify(request),
     signal,
   });
   if (response.status === 401) throw new SessionExpired();
-  if (!response.ok || !response.body) throw new Error(`chat failed: ${response.status}`);
+  if (!response.ok || !response.body) throw new Error(`${path} failed: ${response.status}`);
   yield* readEvents(response.body);
 }

@@ -12,8 +12,11 @@ from app.api import deps
 from app.api.guard import SESSION_COOKIE, install_guard
 from app.chat.agent import MAX_MODEL_CALLS
 from app.chat.routes import chat_client, router
+from app.ingest import images, service
+from app.llm.openai_media import ScreenText
 from app.repo import auth_repo, items_repo, runs_repo, vault_repo
 from app.repo.items_repo import ItemContent
+from tests.test_ingest_units import picture
 from tests.test_repo import article
 
 
@@ -234,5 +237,24 @@ def test_vault_search_orders_by_saved_date_and_reads_notes(client, model, db):
 
 
 def test_question_limits(client):
-    assert ask(client, "x" * 4001)[0].status_code == 422
+    assert ask(client, "x" * 20001)[0].status_code == 422
     assert ask(client, "   ")[0].status_code == 422
+
+
+def test_images_are_read_into_the_question(client, model, settings, monkeypatch):
+    ready = settings.model_copy(update={"openai_api_key": "test"})
+    monkeypatch.setattr(deps, "get_settings", lambda: ready)
+    monkeypatch.setattr(service, "read_screens", lambda *_: ScreenText(text="TypeError ở dòng 12"))
+    image_id = images.store_upload(ready, picture()).id
+    model.replies = [text("Lỗi do biến undefined")]
+    body = {
+        "threadId": "t",
+        "runId": "r",
+        "messages": [{"role": "user", "content": "lỗi gì đây"}],
+        "forwardedProps": {"imageIds": [image_id]},
+    }
+    response = client.post("/api/chat", json=body)
+    assert "image_text" in response.text and "RUN_FINISHED" in response.text
+    assert "TypeError ở dòng 12" in model.requests[0]["messages"][-1]["content"]
+    body["forwardedProps"] = {"imageIds": ["0" * 32]}
+    assert "RUN_ERROR" in client.post("/api/chat", json=body).text

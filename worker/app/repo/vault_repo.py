@@ -3,7 +3,7 @@ from typing import Any
 
 from app.db.connect import transaction, utc_now
 from app.repo.fts import fts_query
-from app.repo.rows import loads
+from app.repo.rows import loads, placeholders, url_match
 
 PAGE_SIZE = 20
 NOTE_SEPARATOR = "\n\n---\n\n"
@@ -24,32 +24,55 @@ def entry_body(item: dict[str, Any]) -> str:
     return "\n".join([*bullets, item.get("why_it_matters") or "", item.get("title") or ""])
 
 
-def find_by_item(connection: sqlite3.Connection, item_id: int) -> sqlite3.Row | None:
-    return connection.execute("SELECT id, note FROM vault_entries WHERE item_id = ?", (item_id,)).fetchone()
+def find_by_url(connection: sqlite3.Connection, canonical: str) -> sqlite3.Row | None:
+    if not canonical:
+        return None
+    same_url = url_match("canonical_url", canonical)
+    return connection.execute(
+        f"SELECT id, note, item_id FROM vault_entries WHERE {same_url} ORDER BY id LIMIT 1",
+        (canonical,),
+    ).fetchone()
 
 
-def insert_entry(connection: sqlite3.Connection, item: dict[str, Any], note: str) -> int:
-    tags = loads(item.get("tags"), [])
+def find_by_item(connection: sqlite3.Connection, item: dict[str, Any]) -> sqlite3.Row | None:
+    linked = connection.execute("SELECT id, note FROM vault_entries WHERE item_id = ?", (item["id"],)).fetchone()
+    if linked:
+        return linked
+    same_url = find_by_url(connection, item["canonical_url"])
+    if not same_url or same_url["item_id"] is not None:
+        return None
+    connection.execute("UPDATE vault_entries SET item_id = ? WHERE id = ?", (item["id"], same_url["id"]))
+    return same_url
+
+
+def insert_values(connection: sqlite3.Connection, values: dict[str, Any], tags: list[str]) -> int:
+    row = {**values, "tags_text": " ".join(tags), "created_at": utc_now()}
     entry_id = connection.execute(
-        "INSERT INTO vault_entries (item_id, url, title, hook, body, source, kind, category, cover_file, note, "
-        "tags_text, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
-        (
-            item["id"],
-            item["url"],
-            item.get("title_vi") or item["title"],
-            item.get("hook") or "",
-            entry_body(item),
-            item["source"],
-            item["kind"],
-            item.get("category"),
-            item.get("cover_file"),
-            note,
-            " ".join(tags),
-            utc_now(),
-        ),
+        f"INSERT INTO vault_entries ({', '.join(row)}) VALUES ({placeholders(len(row))}) RETURNING id",
+        list(row.values()),
     ).fetchone()["id"]
     attach_tags(connection, entry_id, tags)
     return entry_id
+
+
+def item_values(item: dict[str, Any], note: str) -> dict[str, Any]:
+    return {
+        "item_id": item["id"],
+        "url": item["url"],
+        "canonical_url": item["canonical_url"],
+        "title": item.get("title_vi") or item["title"],
+        "hook": item.get("hook") or "",
+        "body": entry_body(item),
+        "source": item["source"],
+        "kind": item["kind"],
+        "category": item.get("category"),
+        "cover_file": item.get("cover_file"),
+        "note": note,
+    }
+
+
+def insert_entry(connection: sqlite3.Connection, item: dict[str, Any], note: str) -> int:
+    return insert_values(connection, item_values(item, note), loads(item.get("tags"), []))
 
 
 def set_note(connection: sqlite3.Connection, entry_id: int, note: str) -> None:
@@ -59,7 +82,7 @@ def set_note(connection: sqlite3.Connection, entry_id: int, note: str) -> None:
 def save_item(connection: sqlite3.Connection, item: dict[str, Any], note: str | None = None) -> int:
     text = (note or "").strip()
     with transaction(connection):
-        existing = find_by_item(connection, item["id"])
+        existing = find_by_item(connection, item)
         if not existing:
             return insert_entry(connection, item, text)
         if text:
@@ -69,7 +92,7 @@ def save_item(connection: sqlite3.Connection, item: dict[str, Any], note: str | 
 
 def append_note(connection: sqlite3.Connection, item: dict[str, Any], text: str, block: str) -> int:
     with transaction(connection):
-        existing = find_by_item(connection, item["id"])
+        existing = find_by_item(connection, item)
         if not existing:
             return insert_entry(connection, item, block)
         if text not in existing["note"]:
